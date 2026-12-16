@@ -47,29 +47,42 @@
   
     <div id="gyg-loading"><div class="t">鋼翼 星球討伐戰</div><div class="bar"><div class="fill" id="gyg-fill"></div></div><div class="s" id="gyg-status">載入中…</div></div>
     <script>
-      (async () => {{
-        const chunks = {json.dumps(names)};
+      (async () => {
+        const chunks = ["assets/app-01416da7-000.txt", "assets/app-01416da7-001.txt", "assets/app-01416da7-002.txt", "assets/app-01416da7-003.txt", "assets/app-01416da7-004.txt", "assets/app-01416da7-005.txt", "assets/app-01416da7-006.txt", "assets/app-01416da7-007.txt", "assets/app-01416da7-008.txt"];
         const fill = document.getElementById("gyg-fill");
         const status = document.getElementById("gyg-status");
-        try {{
+        const fetchChunk = async (name) => {
+          let lastErr = null;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              const res = await fetch("./" + name, { cache: "force-cache" });
+              if (!res.ok) throw new Error(name + " " + res.status);
+              return await res.text();
+            } catch (err) {
+              lastErr = err;
+              await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+            }
+          }
+          throw lastErr;
+        };
+        try {
           let done = 0;
-          const parts = await Promise.all(chunks.map(async (name) => {{
-            const res = await fetch("./" + name, {{ cache: "force-cache" }});
-            if (!res.ok) throw new Error(name + " " + res.status);
-            const text = await res.text();
+          const parts = await Promise.all(chunks.map(async (name) => {
+            const text = await fetchChunk(name);
             done += 1;
             fill.style.width = Math.round(done / chunks.length * 100) + "%";
             status.textContent = "載入中… " + done + "/" + chunks.length;
             return text;
-          }}));
-          const blob = new Blob([parts.join("")], {{ type: "text/javascript" }});
+          }));
+          status.textContent = "啟動遊戲中…";
+          const blob = new Blob([parts.join("")], { type: "text/javascript" });
           await import(URL.createObjectURL(blob));
           document.getElementById("gyg-loading")?.remove();
-        }} catch (err) {{
+        } catch (err) {
           status.textContent = "載入失敗，請重新整理頁面再試。";
           console.error(err);
-        }}
-      }})();
+        }
+      })();
     </script>
   </body>
 </html>
