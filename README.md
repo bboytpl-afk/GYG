@@ -8,6 +8,6 @@
 
 ## 部署方式
 
-網站檔案（`index.html`、`assets/`、圖片）以 base64 文字分片放在 `payload/`，
-推送後由 `.github/workflows/deploy.yml` 還原成真實檔案、提交回 `main` 根目錄，
-並部署到 GitHub Pages。
+GitHub Pages 選 `main` 分支、`/(root)` 即可上線。根目錄 `index.html` 是載入器，
+遊戲程式與圖片以文字分片放在 `assets/app-*.txt`（圖片內嵌），載入時組裝執行；
+`payload/` 是完整網站的 base64 備份（還原可得原始檔案，含 `og-image.jpg`）。
